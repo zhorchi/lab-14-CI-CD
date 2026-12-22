@@ -1,0 +1,32 @@
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata: {name: lab14, namespace: argocd}
+spec:
+  goTemplate: true
+  generators:
+    - list:
+        elements:
+          - {env: dev}
+          - {env: stage}
+  ignoreApplicationDifferences:
+    - jsonPointers: [/spec/source/kustomize]
+  template:
+    metadata:
+      name: 'lab14-{{.env}}'
+    spec:
+      project: default
+      source:
+        repoURL: https://github.com/zhorchi/lab-14-CI-CD.git
+        targetRevision: main
+        path: app
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: '{{.env}}'
+  templatePatch: |
+    spec:
+      syncPolicy:
+        {{ if eq .env "dev" }}
+        automated: {prune: true, selfHeal: true}
+        {{ else }}
+        {}
+        {{ end }}

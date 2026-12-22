@@ -1,0 +1,12 @@
+apiVersion: argocd-image-updater.argoproj.io/v1alpha1
+kind: ImageUpdater
+metadata: {name: lab14, namespace: argocd}
+spec:
+  applicationRefs:
+    - namePattern: lab14-dev
+      images:
+        - alias: web
+          imageName: "nginx:1.28.x"
+          commonUpdateSettings:
+            updateStrategy: semver
+            allowTags: 'regexp:^1\.28\.[0-9]+$'

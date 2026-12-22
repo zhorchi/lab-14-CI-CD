@@ -1,0 +1,25 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: migrate
+  annotations:
+    argocd.argoproj.io/hook: PreSync
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation
+spec:
+  backoffLimit: 2
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: migrate
+          image: postgres:16-alpine
+          envFrom:
+            - secretRef: {name: pg}
+          command: [psql, -h, db, -U, postgres, -v, ON_ERROR_STOP=1, -c]
+          args:
+            - |
+              CREATE TABLE IF NOT EXISTS items (
+                id serial PRIMARY KEY, title text
+              );
+              ALTER TABLE items ADD COLUMN IF NOT EXISTS
+                created_at timestamptz DEFAULT now();
