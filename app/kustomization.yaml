@@ -4,4 +4,4 @@ resources: [web.yaml, before.yaml, after.yaml]
 configMapGenerator:
   - name: page
     literals:
-      - index.html=release-1
+      - index.html=release-ci-51156093407-1
